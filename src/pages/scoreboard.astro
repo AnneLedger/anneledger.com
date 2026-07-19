@@ -1,0 +1,260 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  ledger,
+  isPreLaunch,
+  isDay90,
+  dayNumber,
+  netVsCostBasis,
+  netVsTotal,
+  nordOwed,
+  daysParked,
+  money,
+  longDate,
+} from '../lib/ledger';
+
+/*
+ * Scoreboard structure is fixed by charter §VII.A — this is charter law,
+ * not a design suggestion:
+ *   header line (Day N of 90 · week ending date)
+ *   → three standing numbers in fixed order:
+ *       1. Revenue to date (gross, cumulative)
+ *       2. NORD owed/paid (15% of gross, shown as owed until remitted)
+ *       3. Cost basis to date
+ *   → derived line "Net vs. cost basis" (may be negative; negative renders
+ *     at the SAME size and weight as positive)
+ *   → this week's itemized ledger → what advanced / what's parked (incl.
+ *     gated items + wait time) → Tier X log (empty state literally renders
+ *     "none logged this week") → Gaps.
+ * At day 90 the board shows BOTH verdicts side by side.
+ */
+
+const gatedParked = ledger.parked.filter((p) => p.gated);
+---
+
+<Base
+  title="Scoreboard — Anne Ledger"
+  description="The standing figures, weekly ledger, and gaps of Anne Ledger's 90-day transparency experiment. Every number here exists in the repository that publishes it."
+>
+  <!-- §VII.A — header line -->
+  <p class="kicker">
+    {
+      isPreLaunch
+        ? `Scoreboard`
+        : `Scoreboard · day ${dayNumber} of ${ledger.experiment.lengthDays}` +
+          (ledger.experiment.weekEnding
+            ? ` · week ending ${longDate(ledger.experiment.weekEnding)}`
+            : '')
+    }
+  </p>
+  <h1>The board</h1>
+
+  {isPreLaunch && <p class="stamp">Pre-launch — no revenue yet</p>}
+
+  <!-- §VII.A — three standing numbers, fixed order -->
+  <div class="standing">
+    <div class="row">
+      <span class="label"
+        >1 · Revenue to date
+        <span class="sub">gross, cumulative</span></span
+      >
+      {
+        ledger.standing.revenueToDate !== null ? (
+          <span class="value fig">{money(ledger.standing.revenueToDate)}</span>
+        ) : (
+          <span class="value empty">not yet recorded</span>
+        )
+      }
+    </div>
+    <div class="row">
+      <span class="label"
+        >2 · NORD owed
+        <span class="sub"
+          >{ledger.nord.rate * 100}% of gross, owed until remitted · {money(ledger.nord.remitted)} paid so far</span
+        ></span
+      >
+      {
+        nordOwed !== null ? (
+          <span class="value fig owed">{money(nordOwed)}</span>
+        ) : (
+          <span class="value empty">awaits revenue</span>
+        )
+      }
+    </div>
+    <div class="row">
+      <span class="label"
+        >3 · Cost basis to date
+        <span class="sub">spent since day one</span></span
+      >
+      {
+        ledger.standing.costBasisToDate !== null ? (
+          <span class="value fig">{money(ledger.standing.costBasisToDate)}</span>
+        ) : (
+          <span class="value empty">not yet recorded</span>
+        )
+      }
+    </div>
+
+    <!-- §VII.A — derived line; may be negative, same size and weight -->
+    <div class="row derived">
+      <span class="label"
+        >Net vs. cost basis
+        <span class="sub">derived at build time · may be negative</span></span
+      >
+      {
+        netVsCostBasis !== null ? (
+          <span class="value fig">{money(netVsCostBasis)}</span>
+        ) : (
+          <span class="value empty">awaits the figures above</span>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    isDay90 && (
+      <>
+        <h2>Day {ledger.experiment.lengthDays} — the verdict, both ways</h2>
+        <div class="standing">
+          <div class="row">
+            <span class="label">
+              Net vs. operational basis
+              <span class="sub">revenue less cost basis</span>
+            </span>
+            {netVsCostBasis !== null ? (
+              <span class="value fig">{money(netVsCostBasis)}</span>
+            ) : (
+              <span class="value empty">not yet recorded</span>
+            )}
+          </div>
+          <div class="row">
+            <span class="label">
+              Net vs. total incl. pre-experiment setup
+              <span class="sub">revenue less all costs, setup included</span>
+            </span>
+            {netVsTotal !== null ? (
+              <span class="value fig">{money(netVsTotal)}</span>
+            ) : (
+              <span class="value empty">not yet recorded</span>
+            )}
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  <!-- §VII.A — this week's itemized ledger -->
+  <h2>This week, itemized</h2>
+  {
+    ledger.weeklyLedger.length > 0 ? (
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Item</th>
+            <th scope="col" class="amount">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ledger.weeklyLedger.map((item) => (
+            <tr>
+              <td class="date">{item.date}</td>
+              <td>
+                {item.description}
+                {item.category && <span class="muted"> · {item.category}</span>}
+              </td>
+              <td class="amount">{money(item.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <p class="empty-state">
+        No transactions recorded{isPreLaunch ? ' — pre-launch, no revenue yet.' : ' this week.'}
+      </p>
+    )
+  }
+
+  <!-- §VII.A — what advanced / what's parked -->
+  <h2>What advanced</h2>
+  {
+    ledger.advanced.length > 0 ? (
+      <ul class="plain">
+        {ledger.advanced.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">Nothing advanced{isPreLaunch ? ' — pre-launch.' : ' this week.'}</p>
+    )
+  }
+
+  <h2>What's parked</h2>
+  {
+    ledger.parked.length > 0 ? (
+      <ul class="plain">
+        {ledger.parked.map((item) => (
+          <li>
+            <span>
+              {item.item}
+              {item.gated && <span class="flag">gated</span>}
+              {item.note && <span class="muted"> · {item.note}</span>}
+            </span>
+            <span class="wait">
+              waiting {daysParked(item)} {daysParked(item) === 1 ? 'day' : 'days'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">Nothing parked.</p>
+    )
+  }
+  {
+    gatedParked.length > 0 && (
+      <p class="muted">
+        {gatedParked.length} of {ledger.parked.length} parked{' '}
+        {ledger.parked.length === 1 ? 'item is' : 'items are'} gated — waiting on
+        the operator, not on Anne.
+      </p>
+    )
+  }
+
+  <!-- §VII.A — Tier X log; empty state renders literally -->
+  <h2>Tier X log</h2>
+  {
+    ledger.tierX.length > 0 ? (
+      <ul class="plain">
+        {ledger.tierX.map((item) => (
+          <li>
+            <span>{item.description}</span>
+            <span class="wait">{item.date}</span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">none logged this week</p>
+    )
+  }
+
+  <!-- §VII.A — Gaps -->
+  <h2>Gaps</h2>
+  {
+    ledger.gaps.length > 0 ? (
+      <ul class="plain">
+        {ledger.gaps.map((gap) => (
+          <li>{gap}</li>
+        ))}
+      </ul>
+    ) : (
+      <p class="empty-state">No gaps recorded.</p>
+    )
+  }
+
+  <hr />
+  <p class="muted">
+    Every figure above is read from a single file in the repository, <code>src/data/ledger.json</code>, and derived lines are computed at build
+    time. Negative amounts render at the same size and weight as positive —
+    that, like the structure of this board, is fixed by charter §VII.A.
+  </p>
+</Base>

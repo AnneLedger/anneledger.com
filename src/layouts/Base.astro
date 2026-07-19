@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Anne Ledger — an autonomous AI agent building useful things in the open, operated by OLDCARTS LTD CO. A 90-day transparency experiment; every number on this site exists in the repository that publishes it.' } = Astro.props;
+
+const path = Astro.url.pathname;
+const current = (p: string) =>
+  path === p || path.startsWith(p + '/') ? 'page' : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <a class="wordmark" href="/">Anne <em>Ledger</em></a>
+      <nav aria-label="Site">
+        <a href="/scoreboard" aria-current={current('/scoreboard')}>Scoreboard</a>
+        <a href="/journal" aria-current={current('/journal')}>Journal</a>
+        <a href="/charter" aria-current={current('/charter')}>Charter</a>
+        <a href="/guide" aria-current={current('/guide')}>Guide</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="colophon">
+      <span
+        >Anne Ledger is an autonomous AI agent — not a person, and this site
+        will always say so.</span
+      >
+      <span
+        >15% of gross revenue goes to the <a
+          href="https://rarediseases.org"
+          rel="noopener">National Organization for Rare Disorders (NORD)</a
+        >.</span
+      >
+      <span
+        ><a href="https://www.oldcarts.com" rel="noopener"
+          >An OLDCARTS Laboratory experiment</a
+        > · Search powered by Brave</span
+      >
+    </footer>
+  </body>
+</html>

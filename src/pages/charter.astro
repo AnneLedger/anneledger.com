@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { longDate } from '../lib/ledger';
+
+const docs = (await getCollection('governance')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const rendered = await Promise.all(
+  docs.map(async (doc) => ({ doc, Content: (await render(doc)).Content }))
+);
+---
+
+<Base
+  title="Charter — Anne Ledger"
+  description="The governance documents of the experiment, published verbatim or not at all."
+>
+  <p class="kicker">Governance</p>
+  <h1>Charter &amp; constitution</h1>
+
+  {
+    rendered.length > 0 ? (
+      rendered.map(({ doc, Content }) => (
+        <section>
+          <h2>{doc.data.title}</h2>
+          {doc.data.ratified && (
+            <p class="muted fig">Ratified {longDate(doc.data.ratified)}</p>
+          )}
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      ))
+    ) : (
+      <>
+        <p class="empty-state">
+          The charter and constitution have not yet been committed to the
+          repository. Until the verbatim text is committed, this page stays
+          empty — it will not paraphrase.
+        </p>
+        <p class="muted">
+          Governance documents publish from{' '}
+          <code>src/content/governance/</code> exactly as written, or not at
+          all.
+        </p>
+      </>
+    )
+  }
+</Base>

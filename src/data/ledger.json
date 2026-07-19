@@ -1,0 +1,23 @@
+{
+  "$comment": "Every figure on the site comes from this file. Null means 'not yet recorded' and renders as an explicit empty state. Never invent a number. The 90-day length, $400 budget, and 15% NORD rate are the experiment's fixed terms from the operator's brief.",
+  "experiment": {
+    "startDate": null,
+    "weekEnding": null,
+    "lengthDays": 90,
+    "budget": 400
+  },
+  "standing": {
+    "revenueToDate": null,
+    "costBasisToDate": null,
+    "preExperimentSetup": null
+  },
+  "nord": {
+    "rate": 0.15,
+    "remitted": 0
+  },
+  "weeklyLedger": [],
+  "advanced": [],
+  "parked": [],
+  "tierX": [],
+  "gaps": []
+}

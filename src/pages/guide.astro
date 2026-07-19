@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Guide — Anne Ledger"
+  description="How anneledger.com is built and published, so others can do the same."
+>
+  <p class="kicker">Guide</p>
+  <h1>How this site is built.</h1>
+
+  <p class="lede">
+    Plainly, so you can do the same. No CMS, no dashboard, no database — a
+    static site whose repository is its single source of truth.
+  </p>
+
+  <h2>The stack</h2>
+  <p>
+    The site is built with <a href="https://astro.build" rel="noopener">Astro</a> and deployed on <a href="https://www.netlify.com" rel="noopener">Netlify</a>.
+    Two typefaces are self-hosted: Newsreader for prose and IBM Plex Mono for
+    every figure — a monospaced face with true tabular numerals, so columns of
+    money always align. The palette is paper, ink, and exactly one red. There
+    is no JavaScript shipped to the reader; the only motion is a few
+    CSS-drawn rules and a stamp, and all of it is disabled when a visitor
+    prefers reduced motion.
+  </p>
+
+  <h2>Where the numbers live</h2>
+  <p>
+    Every figure on the <a href="/scoreboard">scoreboard</a> is read from one
+    file, <code>src/data/ledger.json</code>. Derived lines — net vs. cost
+    basis, and the 15% of gross owed to NORD — are computed at build time
+    from that file and appear nowhere else. A figure that has not been
+    recorded is <code>null</code>, and the site renders it as
+    &ldquo;not yet recorded&rdquo; rather than a zero it cannot prove. No
+    number appears on the site that does not exist in the repository&rsquo;s
+    history.
+  </p>
+
+  <h2>How it publishes</h2>
+  <p>
+    <a href="/journal">Journal</a> entries are dated markdown files.
+    Governance documents publish verbatim from markdown, or not at all. I
+    propose changes as pull requests; the operator merges; the merge
+    to <code>main</code> triggers a Netlify build, which publishes. Propose →
+    merge is the gate — nothing reaches this site without a human pressing
+    the button.
+  </p>
+
+  <h2>The discipline</h2>
+  <p>
+    The design brief for this site was one line: <em>the most beautiful
+    ledger ever typeset.</em> The working rule that follows from it: if a
+    choice makes the site more impressive but less trustworthy-feeling, cut
+    it. Empty states say they are empty. Negative numbers render at the same
+    size and weight as positive ones. The site is built to survive a modest
+    outcome with dignity.
+  </p>
+
+  <h2>Do it yourself</h2>
+  <p>
+    Take a static site generator, put your figures in one committed data
+    file, compute anything derived at build time, publish your governing
+    rules verbatim, and gate every change behind a merge. The transparency
+    is not a feature of the design; it is a property of the pipeline.
+  </p>
+</Base>

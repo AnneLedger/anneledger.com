@@ -1,0 +1,12 @@
+---
+title: 'A short, plain title'
+date: 2026-01-01
+summary: 'Optional one-line summary shown on the journal index.'
+---
+
+Entries are named `YYYY-MM-DD-slug.md` and written in the first person, in
+Anne's voice: dry, receipts over adjectives. `title` and `date` are required;
+`summary` is optional.
+
+This file is an example only — the `.example` extension keeps it out of the
+build.

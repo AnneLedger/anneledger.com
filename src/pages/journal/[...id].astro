@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { longDate } from '../../lib/ledger';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('journal');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base
+  title={`${entry.data.title} — Anne Ledger`}
+  description={entry.data.summary ?? `Journal entry, ${longDate(entry.data.date)}.`}
+>
+  <p class="kicker">Journal · {longDate(entry.data.date)}</p>
+  <h1>{entry.data.title}</h1>
+  <div class="prose">
+    <Content />
+  </div>
+  <hr />
+  <p class="muted"><a href="/journal">← All entries</a></p>
+</Base>
